@@ -1,0 +1,190 @@
+-- Middle Pet UI Script for Roblox
+-- Place this script in StarterGui as a LocalScript
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Create ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "MiddlePetGui"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- Create warning at top of screen
+local warningFrame = Instance.new("Frame")
+warningFrame.Name = "WarningFrame"
+warningFrame.Size = UDim2.new(0, 300, 0, 30)
+warningFrame.Position = UDim2.new(0.5, -150, 0, 10)
+warningFrame.BackgroundColor3 = Color3.fromRGB(255, 193, 7)
+warningFrame.BorderSizePixel = 0
+warningFrame.Parent = screenGui
+
+-- Add corner radius to warning
+local warningCorner = Instance.new("UICorner")
+warningCorner.CornerRadius = UDim.new(0, 8)
+warningCorner.Parent = warningFrame
+
+-- Warning label
+local warningLabel = Instance.new("TextLabel")
+warningLabel.Name = "WarningLabel"
+warningLabel.Size = UDim2.new(1, 0, 1, 0)
+warningLabel.Position = UDim2.new(0, 0, 0, 0)
+warningLabel.BackgroundTransparency = 1
+warningLabel.Text = "⚠️ This only works on some servers!"
+warningLabel.TextColor3 = Color3.fromRGB(0, 0, 0)
+warningLabel.TextSize = 14
+warningLabel.Font = Enum.Font.GothamBold
+warningLabel.TextWrapped = true
+warningLabel.Parent = warningFrame
+
+-- Create main frame (smaller like original)
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 220, 0, 60) -- Made slightly wider for drag area
+mainFrame.Position = UDim2.new(0.5, -110, 0.5, -30) -- Adjusted center position
+mainFrame.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Parent = screenGui
+
+-- Add corner radius
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 10)
+corner.Parent = mainFrame
+
+-- Create drag handle on the left side
+local dragHandle = Instance.new("Frame")
+dragHandle.Name = "DragHandle"
+dragHandle.Size = UDim2.new(0, 20, 1, 0) -- 20 pixels wide, full height
+dragHandle.Position = UDim2.new(0, 0, 0, 0)
+dragHandle.BackgroundColor3 = Color3.fromRGB(35, 35, 35) -- Darker color
+dragHandle.BorderSizePixel = 0
+dragHandle.Active = true
+dragHandle.Draggable = true
+dragHandle.Parent = mainFrame
+
+-- Add corner radius to drag handle
+local dragCorner = Instance.new("UICorner")
+dragCorner.CornerRadius = UDim.new(0, 10)
+dragCorner.Parent = dragHandle
+
+-- Add drag icon/indicator
+local dragIcon = Instance.new("TextLabel")
+dragIcon.Name = "DragIcon"
+dragIcon.Size = UDim2.new(1, 0, 1, 0)
+dragIcon.Position = UDim2.new(0, 0, 0, 0)
+dragIcon.BackgroundTransparency = 1
+dragIcon.Text = "⋮⋮"
+dragIcon.TextColor3 = Color3.fromRGB(150, 150, 150)
+dragIcon.TextSize = 16
+dragIcon.Font = Enum.Font.GothamBold
+dragIcon.TextXAlignment = Enum.TextXAlignment.Center
+dragIcon.TextYAlignment = Enum.TextYAlignment.Center
+dragIcon.Parent = dragHandle
+
+-- Make main frame follow drag handle
+dragHandle:GetPropertyChangedSignal("AbsolutePosition"):Connect(function()
+    mainFrame.Position = UDim2.new(0, dragHandle.AbsolutePosition.X, 0, dragHandle.AbsolutePosition.Y)
+end)
+
+-- Make frame draggable with a simple boundary check
+mainFrame.Draggable = true
+
+-- Simple boundary enforcement that runs after dragging
+spawn(function()
+    while mainFrame.Parent do
+        wait(0.1) -- Check every 0.1 seconds
+        local screenSize = workspace.CurrentCamera.ViewportSize
+        local frameSize = mainFrame.AbsoluteSize
+        local framePos = mainFrame.AbsolutePosition
+        
+        -- Calculate clamped position
+        local clampedX = math.max(0, math.min(framePos.X, screenSize.X - frameSize.X))
+        local clampedY = math.max(0, math.min(framePos.Y, screenSize.Y - frameSize.Y))
+        
+        -- Only update if position needs clamping
+        if math.abs(framePos.X - clampedX) > 1 or math.abs(framePos.Y - clampedY) > 1 then
+            mainFrame.Position = UDim2.new(0, clampedX, 0, clampedY)
+        end
+    end
+end)
+
+-- Create the clickable button
+local middlePetButton = Instance.new("TextButton")
+middlePetButton.Name = "MiddlePetButton"
+middlePetButton.Size = UDim2.new(1, -10, 1, -10)
+middlePetButton.Position = UDim2.new(0, 5, 0, 5)
+middlePetButton.BackgroundColor3 = Color3.fromRGB(70, 130, 180)
+middlePetButton.Text = "Middle Pet"
+middlePetButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+middlePetButton.TextSize = 18
+middlePetButton.Font = Enum.Font.GothamBold
+middlePetButton.BorderSizePixel = 0
+middlePetButton.Parent = mainFrame
+
+-- Add corner radius to button
+local buttonCorner = Instance.new("UICorner")
+buttonCorner.CornerRadius = UDim.new(0, 8)
+buttonCorner.Parent = middlePetButton
+
+-- Hover effect
+local hoverTween = TweenService:Create(
+    middlePetButton,
+    TweenInfo.new(0.2, Enum.EasingStyle.Quad),
+    {BackgroundColor3 = Color3.fromRGB(90, 150, 200)}
+)
+
+local normalTween = TweenService:Create(
+    middlePetButton,
+    TweenInfo.new(0.2, Enum.EasingStyle.Quad),
+    {BackgroundColor3 = Color3.fromRGB(70, 130, 180)}
+)
+
+-- Click effect
+local clickTween = TweenService:Create(
+    middlePetButton,
+    TweenInfo.new(0.1, Enum.EasingStyle.Quad),
+    {Size = UDim2.new(0.95, -10, 0.95, -10)}
+)
+
+local releaseClickTween = TweenService:Create(
+    middlePetButton,
+    TweenInfo.new(0.1, Enum.EasingStyle.Quad),
+    {Size = UDim2.new(1, -10, 1, -10)}
+)
+
+-- Button events
+middlePetButton.MouseEnter:Connect(function()
+    hoverTween:Play()
+end)
+
+middlePetButton.MouseLeave:Connect(function()
+    normalTween:Play()
+end)
+
+middlePetButton.MouseButton1Down:Connect(function()
+    clickTween:Play()
+end)
+
+middlePetButton.MouseButton1Up:Connect(function()
+    releaseClickTween:Play()
+end)
+
+-- Main click function
+middlePetButton.MouseButton1Click:Connect(function()
+    print("Middle Pet button clicked!")
+    
+    -- Add your custom functionality here
+    -- For example:
+    -- game.ReplicatedStorage.RemoteEvents.MiddlePet:FireServer()
+    
+    -- Visual feedback
+    middlePetButton.Text = "Done!"
+    wait(0.5)
+    middlePetButton.Text = "Middle Pet"
+end)
+
+print("Middle Pet UI loaded successfully!")
